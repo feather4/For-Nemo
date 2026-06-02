@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Memory Cards</title>
+  <title>Memories</title>
   <style>
     :root {
       --ink: #24211d;
@@ -39,6 +39,20 @@
       background-size: 28px 28px;
     }
 
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: calc((100vw - min(100vw, 430px)) / 2);
+      background: rgba(36, 33, 29, 0.04);
+      pointer-events: none;
+    }
+
+    body::after {
+      inset: 0 0 0 auto;
+    }
+
     button,
     input,
     textarea {
@@ -56,60 +70,29 @@
 
     .page {
       min-height: 100vh;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 14px clamp(18px, 4vw, 54px);
-      background: rgba(255, 253, 248, 0.88);
-      border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(16px);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 9px 24px rgba(39, 107, 96, 0.22);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 27px;
-      line-height: 1;
-      letter-spacing: 0;
-    }
-
-    .brand p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 13px;
+      width: min(100%, 430px);
+      margin: 0 auto;
+      background:
+        linear-gradient(90deg, rgba(39, 107, 96, 0.05) 1px, transparent 1px),
+        linear-gradient(rgba(39, 107, 96, 0.05) 1px, transparent 1px),
+        #f5eee3;
+      background-size: 24px 24px;
+      box-shadow: 0 0 0 1px rgba(87, 73, 52, 0.12), 0 22px 70px rgba(45, 39, 31, 0.18);
     }
 
     .nav {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 12px 16px;
+      background: rgba(255, 253, 248, 0.88);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
     }
 
     .nav a,
@@ -132,7 +115,13 @@
     .icon-btn {
       border: 1px solid var(--line);
       background: #fffaf2;
-      padding: 0 13px;
+      padding: 0 12px;
+    }
+
+    .nav a {
+      flex: 1 1 0;
+      font-size: 14px;
+      white-space: nowrap;
     }
 
     .primary {
@@ -152,63 +141,37 @@
 
     .home {
       display: grid;
-      gap: 42px;
-      padding: 34px clamp(18px, 4vw, 54px) 56px;
+      gap: 30px;
+      padding: 16px 16px 34px;
     }
 
     .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
-      gap: clamp(22px, 5vw, 58px);
-      align-items: center;
-      min-height: min(620px, calc(100vh - 96px));
-    }
-
-    .hero-copy {
-      max-width: 760px;
-    }
-
-    .eyebrow {
-      margin: 0 0 14px;
-      color: var(--accent-2);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-    }
-
-    .hero h2 {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(42px, 7vw, 88px);
-      line-height: 0.94;
-      letter-spacing: 0;
-    }
-
-    .hero p {
-      max-width: 610px;
-      margin: 20px 0 0;
-      color: var(--muted);
-      font-size: 18px;
-      line-height: 1.6;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 28px;
-    }
-
-    .hero-stack {
-      min-height: 430px;
+      min-height: 360px;
       position: relative;
     }
 
-    .sample-print {
+    .home-empty {
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #b5a894;
+      border-radius: 8px;
+      background: rgba(255, 253, 248, 0.62);
+    }
+
+    .home-empty strong {
+      display: block;
+      color: var(--ink);
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .home-print {
       position: absolute;
-      inset: auto 0 28px auto;
-      width: min(82vw, 330px);
+      inset: auto 10px 18px auto;
+      width: min(76vw, 260px);
       padding: 12px 12px 58px;
       background: var(--panel);
       border: 1px solid rgba(87, 73, 52, 0.18);
@@ -217,15 +180,16 @@
       transform: rotate(5deg);
     }
 
-    .sample-print:nth-child(2) {
-      inset: 38px auto auto 0;
+    .home-print:nth-child(2) {
+      inset: 28px auto auto 4px;
       transform: rotate(-8deg);
       opacity: 0.95;
     }
 
-    .sample-print img {
+    .home-print img {
       width: 100%;
-      height: 270px;
+      aspect-ratio: 4 / 5;
+      height: auto;
       object-fit: cover;
       display: block;
       border-radius: 6px;
@@ -233,7 +197,7 @@
       border: 1px solid rgba(87, 73, 52, 0.16);
     }
 
-    .sample-print span {
+    .home-print span {
       position: absolute;
       left: 18px;
       right: 18px;
@@ -247,16 +211,17 @@
 
     .section-head {
       display: flex;
-      align-items: end;
-      justify-content: space-between;
+      align-items: flex-start;
+      justify-content: flex-start;
+      flex-direction: column;
       gap: 20px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .section-head h2 {
       margin: 0;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(30px, 4vw, 52px);
+      font-size: clamp(30px, 10vw, 42px);
       line-height: 1;
       letter-spacing: 0;
     }
@@ -268,8 +233,8 @@
 
     .capture-layout {
       display: grid;
-      grid-template-columns: minmax(260px, 420px) minmax(0, 1fr);
-      gap: 22px;
+      grid-template-columns: 1fr;
+      gap: 14px;
       align-items: stretch;
     }
 
@@ -282,15 +247,15 @@
     }
 
     .camera-card {
-      min-height: 490px;
+      min-height: auto;
       padding: 14px 14px 70px;
       position: relative;
     }
 
     .file-drop {
       position: relative;
-      height: 100%;
-      min-height: 400px;
+      min-height: 0;
+      aspect-ratio: 3 / 4;
       display: grid;
       place-items: center;
       border: 1px dashed #b5a894;
@@ -391,7 +356,7 @@
     }
 
     .field textarea {
-      min-height: 178px;
+      min-height: 150px;
       resize: vertical;
       line-height: 1.45;
     }
@@ -406,12 +371,13 @@
     .gallery-actions {
       display: flex;
       gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
     }
 
     .icon-btn {
-      width: 42px;
+      width: 100%;
       padding: 0;
     }
 
@@ -421,14 +387,14 @@
 
     .memories {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 24px;
+      grid-template-columns: 1fr;
+      gap: 18px;
       align-items: start;
     }
 
     .memory-thumb {
       position: relative;
-      min-height: 318px;
+      min-height: auto;
       padding: 10px 10px 56px;
       border: 1px solid rgba(87, 73, 52, 0.18);
       border-radius: 8px;
@@ -447,7 +413,8 @@
 
     .thumb-photo {
       position: relative;
-      height: 248px;
+      aspect-ratio: 4 / 5;
+      height: auto;
       overflow: hidden;
       border-radius: 6px;
       border: 1px solid rgba(87, 73, 52, 0.16);
@@ -520,8 +487,32 @@
       transition: opacity 150ms ease;
     }
 
+    .home-one {
+      position: absolute;
+      top: 14px;
+      right: 54px;
+      z-index: 3;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: rgba(255, 250, 242, 0.92);
+      border: 1px solid rgba(87, 73, 52, 0.18);
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .home-one.active {
+      color: #fff;
+      background: rgba(39, 107, 96, 0.92);
+    }
+
     .memory-thumb:hover .delete-one,
-    .memory-thumb:focus-within .delete-one {
+    .memory-thumb:focus-within .delete-one,
+    .memory-thumb:hover .home-one,
+    .memory-thumb:focus-within .home-one {
       opacity: 1;
     }
 
@@ -551,7 +542,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 22px;
+      padding: 0;
       background: rgba(31, 29, 26, 0.68);
     }
 
@@ -560,18 +551,20 @@
     }
 
     .viewer {
-      width: min(1060px, 100%);
-      max-height: min(880px, calc(100vh - 44px));
+      width: min(100%, 430px);
+      height: 100dvh;
+      max-height: 100dvh;
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
-      overflow: hidden;
-      border-radius: 8px;
+      grid-template-rows: minmax(0, 58dvh) minmax(0, 42dvh);
+      grid-template-columns: 1fr;
+      overflow: auto;
+      border-radius: 0;
       background: var(--panel);
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
     }
 
     .viewer-photo {
-      min-height: 420px;
+      min-height: 0;
       background: #151412;
       display: grid;
       place-items: center;
@@ -580,7 +573,7 @@
     .viewer-photo img {
       width: 100%;
       height: 100%;
-      max-height: calc(100vh - 44px);
+      max-height: 58dvh;
       object-fit: contain;
       display: block;
       filter: none;
@@ -590,7 +583,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      padding: 28px;
+      padding: 22px;
       background:
         linear-gradient(rgba(39, 107, 96, 0.11) 1px, transparent 1px),
         #fffaf1;
@@ -627,9 +620,9 @@
     }
 
     .viewer-note h3 {
-      margin: 26px 44px 14px 0;
+      margin: 22px 44px 12px 0;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 31px;
+      font-size: 28px;
       line-height: 1.05;
     }
 
@@ -637,7 +630,7 @@
       margin: 0;
       color: #3d3934;
       font-family: "Segoe Print", "Bradley Hand ITC", Georgia, serif;
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1.62;
       white-space: pre-wrap;
     }
@@ -652,135 +645,58 @@
       stroke-linejoin: round;
     }
 
-    @media (max-width: 900px) {
-      .topbar,
-      .section-head {
-        align-items: flex-start;
-        flex-direction: column;
+    @media (min-width: 431px) {
+      .page {
+        min-height: 100dvh;
       }
 
-      .nav,
-      .gallery-actions {
-        justify-content: flex-start;
-      }
-
-      .hero,
-      .capture-layout,
-      .viewer {
-        grid-template-columns: 1fr;
-      }
-
-      .hero {
-        min-height: auto;
-      }
-
-      .hero-stack {
-        min-height: 360px;
+      .modal {
+        background: rgba(31, 29, 26, 0.76);
       }
 
       .viewer {
-        max-height: calc(100vh - 28px);
-      }
-
-      .viewer-photo {
-        min-height: 300px;
+        border-radius: 18px;
+        height: min(100dvh, 900px);
+        max-height: min(100dvh, 900px);
       }
     }
 
-    @media (max-width: 560px) {
-      .home {
-        padding-inline: 16px;
-      }
-
-      .hero-actions,
-      .toolbar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .primary,
-      .chip,
-      .nav a,
-      .icon-btn {
-        width: 100%;
-      }
-
-      .camera-card {
-        min-height: 430px;
-      }
-
-      .file-drop {
-        min-height: 340px;
-      }
-
-      .memories {
-        grid-template-columns: 1fr;
-      }
-
-      .delete-one {
+    @media (max-width: 430px) {
+      .delete-one,
+      .home-one {
         opacity: 1;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .nav a {
+        font-size: 13px;
+        padding: 0 8px;
       }
     }
   </style>
 </head>
 <body>
   <main class="page">
-    <header class="topbar">
-      <div class="brand" aria-label="Memory Cards">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"></rect><path d="m4 16 4.4-4.4a2 2 0 0 1 2.8 0L16 16"></path><path d="m14 14 1-1a2 2 0 0 1 2.8 0L20 15"></path><circle cx="8" cy="9" r="1.3"></circle></svg>
-        </div>
-        <div>
-          <h1>Memory Cards</h1>
-          <p>Private memory shelf</p>
-        </div>
-      </div>
-      <nav class="nav" aria-label="Main navigation">
-        <a href="#capture">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"></path><circle cx="12" cy="13" r="3"></circle></svg>
-          Take picture
-        </a>
-        <a href="#memoriesSection">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-1.5Z"></path><path d="M8 7h7"></path><path d="M8 11h7"></path></svg>
-          Memories
-        </a>
-      </nav>
-    </header>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#capture">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+        Take picture
+      </a>
+      <a href="#memoriesSection">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-1.5Z"></path><path d="M8 7h7"></path><path d="M8 11h7"></path></svg>
+        Memories
+      </a>
+    </nav>
 
     <div class="home">
-      <section class="hero" aria-labelledby="heroTitle">
-        <div class="hero-copy">
-          <p class="eyebrow">Picture first. Memory forever.</p>
-          <h2 id="heroTitle">A home for the moments you want to keep.</h2>
-          <p>Save a picture as a high quality card, add the date and the note that belongs behind it, then revisit it as a soft old-photo thumbnail before opening the real image.</p>
-          <div class="hero-actions">
-            <a class="primary" href="#capture">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"></path><circle cx="12" cy="13" r="3"></circle></svg>
-              Take picture
-            </a>
-            <a class="chip" href="#memoriesSection">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 14v3"></path><path d="M12 9v8"></path><path d="M17 5v12"></path></svg>
-              See memories
-            </a>
-          </div>
-        </div>
-        <div class="hero-stack" aria-hidden="true">
-          <div class="sample-print">
-            <img id="heroSampleOne" alt="">
-            <span><strong>First light</strong><em>Jun 3</em></span>
-          </div>
-          <div class="sample-print">
-            <img id="heroSampleTwo" alt="">
-            <span><strong>Rain window</strong><em>Apr 9</em></span>
-          </div>
-        </div>
+      <section class="hero" id="homePhotos" aria-label="Home memories">
       </section>
 
       <section class="capture" id="capture" aria-labelledby="captureTitle">
         <div class="section-head">
           <div>
             <h2 id="captureTitle">Take a picture</h2>
-            <p>Use your camera or choose a photo, then write what should live behind it.</p>
           </div>
         </div>
         <div class="capture-layout">
@@ -834,7 +750,7 @@
       <section class="gallery" id="memoriesSection" aria-labelledby="memoriesTitle">
         <div class="section-head">
           <div>
-            <h2 id="memoriesTitle">See the memories</h2>
+            <h2 id="memoriesTitle">Memories</h2>
             <p id="countLabel">0 cards</p>
           </div>
           <div class="gallery-actions">
@@ -876,6 +792,7 @@
     const textInput = document.querySelector("#textInput");
     const cameraTitle = document.querySelector("#cameraTitle");
     const cameraDate = document.querySelector("#cameraDate");
+    const homePhotos = document.querySelector("#homePhotos");
     const memoriesEl = document.querySelector("#memories");
     const countLabel = document.querySelector("#countLabel");
     const clearForm = document.querySelector("#clearForm");
@@ -886,20 +803,19 @@
     const viewerTitle = document.querySelector("#viewerTitle");
     const viewerText = document.querySelector("#viewerText");
     const closeViewer = document.querySelector("#closeViewer");
-    const heroSampleOne = document.querySelector("#heroSampleOne");
-    const heroSampleTwo = document.querySelector("#heroSampleTwo");
 
     let currentPhoto = "";
     let sortNewest = true;
 
     const trashIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
+    const homeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M9 20v-6h6v6"></path></svg>';
 
     function loadCards() {
       try {
         const saved = JSON.parse(localStorage.getItem(storeKey) || "[]");
-        return Array.isArray(saved) && saved.length ? saved : sampleCards();
+        return Array.isArray(saved) ? normalizeCards(saved) : [];
       } catch {
-        return sampleCards();
+        return [];
       }
     }
 
@@ -910,102 +826,26 @@
       localStorage.setItem(storeKey, JSON.stringify(cards));
     }
 
-    function sampleCards() {
-      return [
-        {
-          id: crypto.randomUUID(),
-          title: "First light",
-          date: "2026-06-03",
-          text: "The morning felt slow in the best way. I want to remember the quiet before the day began.",
-          photo: makeSampleImage("coast", "#276b60", "#f7c873")
-        },
-        {
-          id: crypto.randomUUID(),
-          title: "Birthday table",
-          date: "2026-05-18",
-          text: "Everyone reached for cake at once, and somehow that is the exact shape of home.",
-          photo: makeSampleImage("table", "#b84a3d", "#f4d8aa")
-        },
-        {
-          id: crypto.randomUUID(),
-          title: "Rain window",
-          date: "2026-04-09",
-          text: "A soft rain, one cup of tea, and no need to rush anywhere.",
-          photo: makeSampleImage("rain", "#3a5570", "#d6e3e8")
-        }
-      ];
+    function normalizeCards(saved) {
+      return saved
+        .filter(card => card && card.photo && !isSeededSample(card))
+        .map(card => ({
+          id: card.id || crypto.randomUUID(),
+          title: card.title || "Untitled memory",
+          date: card.date || "",
+          text: card.text || "",
+          photo: card.photo,
+          home: Boolean(card.home)
+        }))
+        .slice(0);
     }
 
-    function makeSampleImage(kind, a, b) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 900;
-      canvas.height = 1200;
-      const ctx = canvas.getContext("2d");
-      const gradient = ctx.createLinearGradient(0, 0, 900, 1200);
-      gradient.addColorStop(0, b);
-      gradient.addColorStop(1, a);
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 900, 1200);
-
-      if (kind === "coast") {
-        ctx.fillStyle = "rgba(255,255,255,.8)";
-        ctx.beginPath();
-        ctx.arc(680, 250, 92, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "rgba(255,250,242,.78)";
-        for (let i = 0; i < 9; i++) {
-          ctx.fillRect(0, 760 + i * 32, 900, 10);
-        }
-        ctx.fillStyle = "rgba(28,74,72,.38)";
-        ctx.beginPath();
-        ctx.moveTo(0, 620);
-        ctx.bezierCurveTo(210, 530, 360, 710, 560, 610);
-        ctx.bezierCurveTo(710, 540, 820, 570, 900, 520);
-        ctx.lineTo(900, 1200);
-        ctx.lineTo(0, 1200);
-        ctx.fill();
-      }
-
-      if (kind === "table") {
-        ctx.fillStyle = "rgba(255,253,248,.82)";
-        ctx.beginPath();
-        ctx.ellipse(450, 650, 290, 360, 0.1, 0, Math.PI * 2);
-        ctx.fill();
-        ["#276b60", "#c6913d", "#b84a3d", "#3a5570"].forEach((color, index) => {
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(285 + index * 110, 560 + (index % 2) * 96, 54, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.fillStyle = "rgba(58,55,48,.35)";
-        ctx.fillRect(250, 820, 400, 32);
-      }
-
-      if (kind === "rain") {
-        ctx.fillStyle = "rgba(255,255,255,.4)";
-        for (let x = 80; x < 900; x += 95) {
-          for (let y = 70; y < 1200; y += 150) {
-            ctx.fillRect(x, y, 6, 72);
-          }
-        }
-        ctx.fillStyle = "rgba(255,253,248,.86)";
-        ctx.fillRect(165, 160, 570, 810);
-        ctx.strokeStyle = "rgba(58,85,112,.35)";
-        ctx.lineWidth = 18;
-        ctx.strokeRect(165, 160, 570, 810);
-        ctx.beginPath();
-        ctx.moveTo(450, 160);
-        ctx.lineTo(450, 970);
-        ctx.moveTo(165, 565);
-        ctx.lineTo(735, 565);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = "rgba(255,253,248,.32)";
-      for (let i = 0; i < 120; i++) {
-        ctx.fillRect(Math.random() * 900, Math.random() * 1200, 2, 2);
-      }
-      return canvas.toDataURL("image/jpeg", 0.88);
+    function isSeededSample(card) {
+      return (
+        (card.title === "First light" && card.date === "2026-06-03") ||
+        (card.title === "Birthday table" && card.date === "2026-05-18") ||
+        (card.title === "Rain window" && card.date === "2026-04-09")
+      );
     }
 
     function formatDate(value) {
@@ -1039,14 +879,16 @@
 
       countLabel.textContent = `${cards.length} ${cards.length === 1 ? "memory" : "memories"}`;
       sortToggle.lastChild.textContent = sortNewest ? " Newest" : " Oldest";
+      renderHome();
 
       if (!sorted.length) {
-        memoriesEl.innerHTML = '<div class="empty"><div><strong>No memories yet</strong><span>Your first card is waiting.</span></div></div>';
+        memoriesEl.innerHTML = '<div class="empty"><div><strong>No saved memory</strong></div></div>';
         return;
       }
 
       memoriesEl.innerHTML = sorted.map((card, index) => `
         <article class="memory-thumb" style="--tilt: ${index % 2 ? "1.4deg" : "-1.1deg"}" tabindex="0" data-id="${card.id}" aria-label="Open ${escapeHtml(card.title)} memory">
+          <button class="home-one ${card.home ? "active" : ""}" type="button" title="Show on home" aria-label="Show on home">${homeIcon}</button>
           <button class="delete-one" type="button" title="Delete memory" aria-label="Delete memory">${trashIcon}</button>
           <div class="thumb-photo">
             <img src="${card.photo}" alt="${escapeHtml(card.title)}">
@@ -1056,6 +898,26 @@
             <span class="date-pill">${escapeHtml(shortDate(card.date))}</span>
           </div>
         </article>
+      `).join("");
+    }
+
+    function renderHome() {
+      const selected = cards.filter(card => card.home).slice(0, 2);
+      const fallback = cards
+        .filter(card => !selected.some(item => item.id === card.id))
+        .slice(0, 2 - selected.length);
+      const homeCards = [...selected, ...fallback];
+
+      if (!homeCards.length) {
+        homePhotos.innerHTML = '<div class="home-empty"><div><strong>No saved memory</strong></div></div>';
+        return;
+      }
+
+      homePhotos.innerHTML = homeCards.map(card => `
+        <button class="home-print" type="button" data-id="${card.id}" aria-label="Open ${escapeHtml(card.title)} memory">
+          <img src="${card.photo}" alt="${escapeHtml(card.title)}">
+          <span><strong>${escapeHtml(card.title)}</strong><em>${escapeHtml(shortDate(card.date))}</em></span>
+        </button>
       `).join("");
     }
 
@@ -1109,9 +971,12 @@
       const title = titleInput.value.trim() || "Untitled memory";
       const date = dateInput.value;
       const text = textInput.value.trim() || "Saved without a note.";
-      const photo = currentPhoto || makeSampleImage("coast", "#276b60", "#f7c873");
+      if (!currentPhoto) {
+        photoInput.click();
+        return;
+      }
 
-      cards.unshift({ id: crypto.randomUUID(), title, date, text, photo });
+      cards.unshift({ id: crypto.randomUUID(), title, date, text, photo: currentPhoto, home: false });
       persist();
       resetForm();
       render();
@@ -1124,6 +989,22 @@
       const cardEl = event.target.closest(".memory-thumb");
       if (!cardEl) return;
 
+      if (event.target.closest(".home-one")) {
+        const card = cards.find(item => item.id === cardEl.dataset.id);
+        if (card) {
+          if (card.home) {
+            card.home = false;
+          } else {
+            const selected = cards.filter(item => item.home);
+            if (selected.length >= 2) selected[0].home = false;
+            card.home = true;
+          }
+          persist();
+          render();
+        }
+        return;
+      }
+
       if (event.target.closest(".delete-one")) {
         cards = cards.filter(card => card.id !== cardEl.dataset.id);
         persist();
@@ -1132,6 +1013,13 @@
       }
 
       const card = cards.find(item => item.id === cardEl.dataset.id);
+      if (card) openViewer(card);
+    });
+
+    homePhotos.addEventListener("click", event => {
+      const homeCard = event.target.closest(".home-print");
+      if (!homeCard) return;
+      const card = cards.find(item => item.id === homeCard.dataset.id);
       if (card) openViewer(card);
     });
 
@@ -1160,9 +1048,6 @@
       render();
     });
 
-    const samples = sampleCards();
-    heroSampleOne.src = samples[0].photo;
-    heroSampleTwo.src = samples[2].photo;
     resetForm();
     render();
   </script>
