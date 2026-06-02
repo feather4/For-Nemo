@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Cards</title>
+  <style>
+    :root {
+      --ink: #22211f;
+      --muted: #68635c;
+      --paper: #fbf7ef;
+      --panel: #fffdf8;
+      --line: #ddd4c5;
+      --accent: #276b60;
+      --accent-2: #b84a3d;
+      --gold: #c6913d;
+      --shadow: 0 18px 48px rgba(45, 39, 31, 0.18);
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(39, 107, 96, 0.07) 1px, transparent 1px),
+        linear-gradient(rgba(39, 107, 96, 0.06) 1px, transparent 1px),
+        #f2ebdf;
+      background-size: 28px 28px;
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 28px;
+      background: rgba(255, 253, 248, 0.88);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #276b60;
+      box-shadow: 0 9px 24px rgba(39, 107, 96, 0.22);
+      color: #fff;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 27px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .memory-form {
+      display: grid;
+      gap: 15px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field span {
+      color: #433f39;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffaf2;
+      color: var(--ink);
+      outline: none;
+      padding: 11px 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .field textarea {
+      min-height: 128px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(39, 107, 96, 0.14);
+    }
+
+    .file-drop {
+      position: relative;
+      min-height: 138px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed #b5a894;
+      border-radius: 8px;
+      background: #fff8ed;
+      overflow: hidden;
+    }
+
+    .file-drop input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-drop img {
+      width: 100%;
+      height: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .file-drop.has-image img {
+      display: block;
+    }
+
+    .file-drop.has-image .drop-copy {
+      display: none;
+    }
+
+    .drop-copy {
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      color: var(--muted);
+      text-align: center;
+      padding: 18px;
+    }
+
+    .drop-copy strong {
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .primary,
+    .icon-btn,
+    .chip {
+      min-height: 42px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 12px 22px rgba(39, 107, 96, 0.22);
+      padding: 0 16px;
+    }
+
+    .primary:hover,
+    .icon-btn:hover,
+    .chip:hover {
+      transform: translateY(-1px);
+    }
+
+    .icon-btn,
+    .chip {
+      background: #fffaf2;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 0 12px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      padding: 0;
+    }
+
+    .library-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 34px clamp(20px, 4vw, 48px) 18px;
+    }
+
+    .library-head h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .library-head p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .memories {
+      padding: 10px clamp(20px, 4vw, 48px) 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .memory-card {
+      perspective: 1200px;
+      min-height: 348px;
+      outline: none;
+    }
+
+    .memory-card:focus-visible .card-inner {
+      box-shadow: 0 0 0 4px rgba(39, 107, 96, 0.2), var(--shadow);
+    }
+
+    .card-inner {
+      position: relative;
+      height: 348px;
+      transform-style: preserve-3d;
+      transition: transform 540ms cubic-bezier(0.2, 0.85, 0.2, 1);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .memory-card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid rgba(87, 73, 52, 0.18);
+    }
+
+    .card-front {
+      padding: 12px 12px 58px;
+    }
+
+    .photo-wrap {
+      height: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ddd4c5;
+      border: 1px solid rgba(87, 73, 52, 0.16);
+    }
+
+    .photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .caption-strip {
+      position: absolute;
+      left: 15px;
+      right: 15px;
+      bottom: 13px;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink);
+    }
+
+    .caption-strip strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+    }
+
+    .date-pill {
+      flex: 0 0 auto;
+      color: #fff;
+      background: var(--accent-2);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      padding: 25px;
+      background:
+        linear-gradient(rgba(39, 107, 96, 0.11) 1px, transparent 1px),
+        #fffaf1;
+      background-size: 100% 29px;
+    }
+
+    .corner-date {
+      align-self: flex-end;
+      min-width: 92px;
+      text-align: center;
+      padding: 6px 10px;
+      border: 1px solid #bda77c;
+      color: #8d5b19;
+      background: rgba(255, 253, 248, 0.86);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      transform: rotate(2deg);
+    }
+
+    .back-title {
+      margin: 16px 0 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      line-height: 1.05;
+    }
+
+    .memory-text {
+      margin: 0;
+      color: #3d3934;
+      font-family: "Segoe Print", "Bradley Hand ITC", Georgia, serif;
+      font-size: 17px;
+      line-height: 1.62;
+      overflow: auto;
+    }
+
+    .card-tools {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .memory-card:hover .card-tools,
+    .memory-card:focus-within .card-tools {
+      opacity: 1;
+    }
+
+    .tool-mini {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      color: #fff;
+      background: rgba(34, 33, 31, 0.72);
+      display: grid;
+      place-items: center;
+    }
+
+    .tool-mini.danger {
+      background: rgba(184, 74, 61, 0.86);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed #b5a894;
+      border-radius: 8px;
+      background: rgba(255, 253, 248, 0.62);
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .library-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .sidebar {
+        padding: 20px;
+      }
+
+      .library-head {
+        padding-top: 26px;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .icon-btn {
+        width: 100%;
+      }
+
+      .memories {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <div class="brand" aria-label="Memory Cards">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"></rect><path d="m4 16 4.4-4.4a2 2 0 0 1 2.8 0L16 16"></path><path d="m14 14 1-1a2 2 0 0 1 2.8 0L20 15"></path><circle cx="8" cy="9" r="1.3"></circle></svg>
+        </div>
+        <div>
+          <h1>Memory Cards</h1>
+          <p>Private memory shelf</p>
+        </div>
+      </div>
+
+      <form class="memory-form" id="memoryForm">
+        <label class="field">
+          <span>Picture</span>
+          <div class="file-drop" id="fileDrop">
+            <img id="preview" alt="">
+            <div class="drop-copy">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m17 8-5-5-5 5"></path><path d="M12 3v12"></path></svg>
+              <strong>Choose a photo</strong>
+            </div>
+            <input id="photoInput" type="file" accept="image/*" aria-label="Choose a photo">
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Title</span>
+          <input id="titleInput" maxlength="48" placeholder="Evening at Marine Drive">
+        </label>
+
+        <label class="field">
+          <span>Date</span>
+          <input id="dateInput" type="date">
+        </label>
+
+        <label class="field">
+          <span>Back text</span>
+          <textarea id="textInput" maxlength="520" placeholder="Write the memory you want to keep."></textarea>
+        </label>
+
+        <div class="toolbar">
+          <button class="primary" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path><path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path></svg>
+            Save card
+          </button>
+          <button class="icon-btn" id="clearForm" type="button" title="Clear form" aria-label="Clear form">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>
+          </button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="library" aria-live="polite">
+      <div class="library-head">
+        <div>
+          <h2>Your saved moments</h2>
+          <p id="countLabel">0 cards</p>
+        </div>
+        <div class="actions">
+          <button class="chip" id="flipAll" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-9 9H7"></path><path d="m10 17-3 4 3 4"></path><path d="M3 12a9 9 0 0 1 9-9h5"></path><path d="m14 7 3-4-3-4"></path></svg>
+            Flip all
+          </button>
+          <button class="chip" id="sortToggle" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h10"></path><path d="M11 12h7"></path><path d="M11 19h4"></path><path d="m3 17 3 3 3-3"></path><path d="M6 20V4"></path></svg>
+            Newest
+          </button>
+        </div>
+      </div>
+      <div class="memories" id="memories"></div>
+    </section>
+  </main>
+
+  <script>
+    const storeKey = "memory-card-app-v1";
+    const form = document.querySelector("#memoryForm");
+    const photoInput = document.querySelector("#photoInput");
+    const preview = document.querySelector("#preview");
+    const fileDrop = document.querySelector("#fileDrop");
+    const titleInput = document.querySelector("#titleInput");
+    const dateInput = document.querySelector("#dateInput");
+    const textInput = document.querySelector("#textInput");
+    const memoriesEl = document.querySelector("#memories");
+    const countLabel = document.querySelector("#countLabel");
+    const clearForm = document.querySelector("#clearForm");
+    const flipAll = document.querySelector("#flipAll");
+    const sortToggle = document.querySelector("#sortToggle");
+
+    let currentPhoto = "";
+    let sortNewest = true;
+
+    const icon = {
+      flip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1 21 5l-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="m7 23-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>',
+      trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>'
+    };
+
+    function loadCards() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storeKey) || "[]");
+        return Array.isArray(saved) && saved.length ? saved : sampleCards();
+      } catch {
+        return sampleCards();
+      }
+    }
+
+    let cards = loadCards();
+    persist();
+
+    function persist() {
+      localStorage.setItem(storeKey, JSON.stringify(cards));
+    }
+
+    function sampleCards() {
+      return [
+        {
+          id: crypto.randomUUID(),
+          title: "First light",
+          date: "2026-06-03",
+          text: "The morning felt slow in the best way. I want to remember the quiet before the day began.",
+          photo: makeSampleImage("coast", "#276b60", "#f7c873")
+        },
+        {
+          id: crypto.randomUUID(),
+          title: "Birthday table",
+          date: "2026-05-18",
+          text: "Everyone reached for cake at once, and somehow that is the exact shape of home.",
+          photo: makeSampleImage("table", "#b84a3d", "#f4d8aa")
+        },
+        {
+          id: crypto.randomUUID(),
+          title: "Rain window",
+          date: "2026-04-09",
+          text: "A soft rain, one cup of tea, and no need to rush anywhere.",
+          photo: makeSampleImage("rain", "#3a5570", "#d6e3e8")
+        }
+      ];
+    }
+
+    function makeSampleImage(kind, a, b) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 1200;
+      const ctx = canvas.getContext("2d");
+      const gradient = ctx.createLinearGradient(0, 0, 900, 1200);
+      gradient.addColorStop(0, b);
+      gradient.addColorStop(1, a);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 900, 1200);
+
+      if (kind === "coast") {
+        ctx.fillStyle = "rgba(255,255,255,.8)";
+        ctx.beginPath();
+        ctx.arc(680, 250, 92, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,250,242,.78)";
+        for (let i = 0; i < 9; i++) {
+          ctx.fillRect(0, 760 + i * 32, 900, 10);
+        }
+        ctx.fillStyle = "rgba(28,74,72,.38)";
+        ctx.beginPath();
+        ctx.moveTo(0, 620);
+        ctx.bezierCurveTo(210, 530, 360, 710, 560, 610);
+        ctx.bezierCurveTo(710, 540, 820, 570, 900, 520);
+        ctx.lineTo(900, 1200);
+        ctx.lineTo(0, 1200);
+        ctx.fill();
+      }
+
+      if (kind === "table") {
+        ctx.fillStyle = "rgba(255,253,248,.82)";
+        ctx.beginPath();
+        ctx.ellipse(450, 650, 290, 360, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ["#276b60", "#c6913d", "#b84a3d", "#3a5570"].forEach((color, index) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(285 + index * 110, 560 + (index % 2) * 96, 54, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = "rgba(58,55,48,.35)";
+        ctx.fillRect(250, 820, 400, 32);
+      }
+
+      if (kind === "rain") {
+        ctx.fillStyle = "rgba(255,255,255,.4)";
+        for (let x = 80; x < 900; x += 95) {
+          for (let y = 70; y < 1200; y += 150) {
+            ctx.fillRect(x, y, 6, 72);
+          }
+        }
+        ctx.fillStyle = "rgba(255,253,248,.86)";
+        ctx.fillRect(165, 160, 570, 810);
+        ctx.strokeStyle = "rgba(58,85,112,.35)";
+        ctx.lineWidth = 18;
+        ctx.strokeRect(165, 160, 570, 810);
+        ctx.beginPath();
+        ctx.moveTo(450, 160);
+        ctx.lineTo(450, 970);
+        ctx.moveTo(165, 565);
+        ctx.lineTo(735, 565);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(255,253,248,.32)";
+      for (let i = 0; i < 120; i++) {
+        ctx.fillRect(Math.random() * 900, Math.random() * 1200, 2, 2);
+      }
+      return canvas.toDataURL("image/jpeg", 0.88);
+    }
+
+    function formatDate(value) {
+      if (!value) return "Undated";
+      const date = new Date(value + "T00:00:00");
+      return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function render() {
+      const sorted = [...cards].sort((left, right) => {
+        const a = left.date || "";
+        const b = right.date || "";
+        return sortNewest ? b.localeCompare(a) : a.localeCompare(b);
+      });
+
+      countLabel.textContent = `${cards.length} ${cards.length === 1 ? "card" : "cards"}`;
+      sortToggle.lastChild.textContent = sortNewest ? " Newest" : " Oldest";
+
+      if (!sorted.length) {
+        memoriesEl.innerHTML = '<div class="empty"><div><strong>No cards yet</strong><span>Your first card is waiting.</span></div></div>';
+        return;
+      }
+
+      memoriesEl.innerHTML = sorted.map(card => `
+        <article class="memory-card" tabindex="0" data-id="${card.id}" aria-label="${escapeHtml(card.title)} memory card">
+          <div class="card-tools">
+            <button class="tool-mini flip-one" type="button" title="Flip card" aria-label="Flip card">${icon.flip}</button>
+            <button class="tool-mini danger delete-one" type="button" title="Delete card" aria-label="Delete card">${icon.trash}</button>
+          </div>
+          <div class="card-inner">
+            <div class="card-face card-front">
+              <div class="photo-wrap"><img src="${card.photo}" alt="${escapeHtml(card.title)}"></div>
+              <div class="caption-strip">
+                <strong>${escapeHtml(card.title)}</strong>
+                <span class="date-pill">${escapeHtml(shortDate(card.date))}</span>
+              </div>
+            </div>
+            <div class="card-face card-back">
+              <span class="corner-date">${escapeHtml(formatDate(card.date))}</span>
+              <h3 class="back-title">${escapeHtml(card.title)}</h3>
+              <p class="memory-text">${escapeHtml(card.text)}</p>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function shortDate(value) {
+      if (!value) return "No date";
+      const date = new Date(value + "T00:00:00");
+      return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function resetForm() {
+      form.reset();
+      currentPhoto = "";
+      preview.removeAttribute("src");
+      fileDrop.classList.remove("has-image");
+      dateInput.valueAsDate = new Date();
+    }
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentPhoto = String(reader.result);
+        preview.src = currentPhoto;
+        fileDrop.classList.add("has-image");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const title = titleInput.value.trim() || "Untitled memory";
+      const date = dateInput.value;
+      const text = textInput.value.trim() || "Saved without a note.";
+      const photo = currentPhoto || makeSampleImage("coast", "#276b60", "#f7c873");
+
+      cards.unshift({ id: crypto.randomUUID(), title, date, text, photo });
+      persist();
+      resetForm();
+      render();
+    });
+
+    clearForm.addEventListener("click", resetForm);
+
+    memoriesEl.addEventListener("click", event => {
+      const cardEl = event.target.closest(".memory-card");
+      if (!cardEl) return;
+
+      if (event.target.closest(".delete-one")) {
+        cards = cards.filter(card => card.id !== cardEl.dataset.id);
+        persist();
+        render();
+        return;
+      }
+
+      if (event.target.closest(".flip-one") || !event.target.closest(".card-tools")) {
+        cardEl.classList.toggle("flipped");
+      }
+    });
+
+    memoriesEl.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const cardEl = event.target.closest(".memory-card");
+      if (!cardEl) return;
+      event.preventDefault();
+      cardEl.classList.toggle("flipped");
+    });
+
+    flipAll.addEventListener("click", () => {
+      document.querySelectorAll(".memory-card").forEach(card => card.classList.toggle("flipped"));
+    });
+
+    sortToggle.addEventListener("click", () => {
+      sortNewest = !sortNewest;
+      render();
+    });
+
+    resetForm();
+    render();
+  </script>
+</body>
+</html>
